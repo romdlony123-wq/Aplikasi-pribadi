@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#FFFFFF" id="metaThemeColor" />
+  <meta name="description" content="Aplikasi Pribadi - Portal akses cepat seluruh menu belajar, tahfidz, produk digital, dan komunitas dalam satu layar." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Aplikasi Pribadi" />
+  
+  <!-- Open Graph / GitHub Thumbnail Metadata -->
+  <meta property="og:title" content="Aplikasi Pribadi" />
+  <meta property="og:description" content="Portal launcher cepat, elegan, dan ceria untuk seluruh tautan penting Anda." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="./icons/icon-512.png" />
+
+  <title>Aplikasi Pribadi</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            'card': '0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03)',
+            'card-hover': '0 14px 28px -6px rgba(79, 70, 229, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.06)',
+            'dark-card': '0 4px 20px -2px rgba(0, 0, 0, 0.35)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Reset & Full Page Compatibility (GitHub Pages, Vercel, Blogger, Google Sites) */
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Wajib 3 kolom per baris baik di HP maupun di Laptop */
+    .menu-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.625rem;
+    }
+
+    @media (min-width: 640px) {
+      .menu-grid-3 {
+        gap: 1rem;
+      }
+    }
+
+    /* Efek klik & hover ceria */
+    .menu-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .menu-card:active {
+      transform: scale(0.97);
+    }
+
+    /* Custom Scrollbar untuk Modal Admin */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+
+    /* Animasi Spinner */
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-fast {
+      animation: spinSlow 0.75s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Dekorasi Latar Halus Elegan -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+    <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-indigo-100/60 dark:bg-indigo-900/20 blur-3xl"></div>
+    <div class="absolute top-32 -right-24 w-80 h-80 rounded-full bg-amber-100/60 dark:bg-amber-900/15 blur-3xl"></div>
+    <div class="absolute -bottom-24 left-1/3 w-80 h-80 rounded-full bg-emerald-100/50 dark:bg-emerald-900/15 blur-3xl"></div>
+  </div>
+
+  <!-- Container Utama Aplikasi -->
+  <div id="appRoot" class="relative z-10 min-h-screen flex flex-col justify-between max-w-3xl mx-auto px-3 sm:px-6 py-4 sm:py-7">
+    
+    <!-- HEADER APLIKASI -->
+    <header class="flex items-center justify-between gap-2 pb-4 sm:pb-6 border-b border-slate-100 dark:border-slate-800/80">
+      <!-- Logo & Judul -->
+      <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+        <div id="appLogoContainer" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 p-0.5 shadow-md flex-shrink-0">
+          <div id="appLogoInner" class="w-full h-full rounded-[14px] bg-white dark:bg-slate-900 flex items-center justify-center overflow-hidden">
+            <!-- Default Colorful SVG App Logo -->
+            <svg class="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="6" y="6" width="16" height="16" rx="5" fill="#4F46E5"/>
+              <rect x="26" y="6" width="16" height="16" rx="5" fill="#F59E0B"/>
+              <rect x="6" y="26" width="16" height="16" rx="5" fill="#10B981"/>
+              <circle cx="34" cy="34" r="8" fill="#EC4899"/>
+              <circle cx="14" cy="14" r="3" fill="#FFFFFF"/>
+              <path d="M31 34L33 36L37 32" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 id="appTitleText" class="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+              Aplikasi Pribadi
+            </h1>
+            <span id="previewBadge" class="hidden text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300 border border-amber-200 dark:border-amber-700/50">
+              Preview
+            </span>
+          </div>
+          <p id="appSubtitleText" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+            Akses Cepat Pembelajaran &amp; Produk Digital
+          </p>
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Header: Install PWA, Dark Mode, Admin -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+        <!-- Tombol Install PWA -->
+        <button id="btnInstallPwa" type="button" onclick="handleInstallClick()" title="Install Aplikasi"
+          class="hidden items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition active:scale-95">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
+          </svg>
+          <span class="hidden sm:inline">Install</span>
+        </button>
+
+        <!-- Tombol Petunjuk Install Manual (untuk browser tanpa prompt otomatis) -->
+        <button id="btnInstallHelp" type="button" onclick="openInstallHelpModal()" title="Cara Install Aplikasi"
+          class="p-2 sm:p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="5" y="2" width="14" height="20" rx="3" />
+            <path d="M12 18h.01" stroke-linecap="round" stroke-width="2.5"/>
+          </svg>
+        </button>
+
+        <!-- Tombol Switch Light / Dark Mode -->
+        <button id="btnThemeToggle" type="button" onclick="toggleTheme()" title="Ganti Tema Terang / Gelap"
+          class="p-2 sm:p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition active:scale-95">
+          <!-- Sun Icon (muncul saat dark mode) -->
+          <svg id="iconSun" class="hidden w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.25"/>
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+          </svg>
+          <!-- Moon Icon (muncul saat light mode) -->
+          <svg id="iconMoon" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" fill="currentColor" fill-opacity="0.15" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+        </button>
+
+        <!-- Tombol Admin -->
+        <button id="btnAdminAccess" type="button" onclick="openAdminGate()" title="Pengaturan Admin"
+          class="flex items-center gap-1.5 px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 border border-transparent hover:border-indigo-200 dark:hover:border-indigo-800 transition active:scale-95">
+          <svg id="iconAdminLock" class="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="11" width="16" height="10" rx="2.5" />
+            <path stroke-linecap="round" d="M8 11V7a4 4 0 118 0v4" />
+          </svg>
+          <span class="text-xs font-semibold hidden sm:inline">Admin</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- KONTEN UTAMA: GRID 15 MENU (3 KOLOM DI HP & LAPTOP) -->
+    <main class="my-4 sm:my-6 flex-1">
+      <!-- Banner Pembaruan Service Worker -->
+      <div id="swUpdateBanner" class="hidden mb-4 p-3 rounded-2xl bg-indigo-600 text-white flex items-center justify-between gap-3 shadow-md">
+        <div class="text-xs sm:text-sm font-medium">
+          Versi terbaru Aplikasi Pribadi tersedia.
+        </div>
+        <button type="button" onclick="applySwUpdate()" class="px-3 py-1.5 rounded-xl bg-white text-indigo-700 font-bold text-xs hover:bg-indigo-50 transition flex-shrink-0">
+          Perbarui
+        </button>
+      </div>
+
+      <!-- Status Offline / Sinkronisasi -->
+      <div id="connectionStatusBar" class="hidden mb-3 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 text-xs flex items-center justify-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+        <span>Mode Offline: Menampilkan data menu tersimpan terakhir.</span>
+      </div>
+
+      <!-- Loading Skeleton -->
+      <div id="menuLoadingSkeleton" class="menu-grid-3">
+        <!-- 15 skeleton boxes -->
+        <div class="h-24 sm:h-32 rounded-2xl bg-slate-100 dark:bg-slate-800/70 animate-pulse"></div>
+        <div class="h-24 sm:h-32 rounded-2xl bg-slate-100 dark:bg-slate-800/70 animate-pulse"></div>
+        <div class="h-24 sm:h-32 rounded-2xl bg-slate-100 dark:bg-slate-800/70 animate-pulse"></div>
+        <div class="h-24 sm:h-32 rounded-2xl bg-slate-100 dark:bg-slate-800/70 animate-pulse"></div>
+        <div class="h-24 sm:h-32 rounded-2xl bg-slate-100 dark:bg-slate-800/70 animate-pulse"></div>
+        <div class="h-24 sm:h-32 rounded-2xl bg-slate-100 dark:bg-slate-800/70 animate-pulse"></div>
+      </div>
+
+      <!-- Grid Menu Utama (3 Kolom x 5 Baris) -->
+      <div id="menuGrid" class="menu-grid-3 hidden" aria-label="Daftar Menu Aplikasi Pribadi"></div>
+
+      <!-- WIDGET WAKTU, HARI, DAN TANGGAL (SPASI DEKAT DI BAWAH MENU) -->
+      <section aria-label="Informasi Waktu dan Tanggal" class="mt-4 sm:mt-6">
+        <div class="rounded-2xl bg-gradient-to-r from-indigo-50/90 via-white to-sky-50/90 dark:from-slate-900 dark:via-slate-800/90 dark:to-slate-900 border border-slate-200/80 dark:border-slate-800 px-3 py-2.5 sm:px-5 sm:py-3 shadow-card">
+          <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center">
+            <!-- Waktu -->
+            <div class="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-extrabold text-xs sm:text-sm tabular-nums tracking-tight">
+              <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="9"/>
+                <path stroke-linecap="round" d="M12 7v5l3 2"/>
+              </svg>
+              <span id="liveClock">--:--:--</span>
+            </div>
+
+            <span class="text-slate-300 dark:text-slate-600 font-bold text-xs">•</span>
+
+            <!-- Hari -->
+            <span id="liveDay" class="font-bold text-xs sm:text-sm text-emerald-600 dark:text-emerald-400">
+              Memuat Hari...
+            </span>
+
+            <span class="text-slate-300 dark:text-slate-600 font-bold text-xs">•</span>
+
+            <!-- Tanggal -->
+            <span id="liveDate" class="font-semibold text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+              Memuat Tanggal...
+            </span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER RINGKAS -->
+    <footer class="pt-3 border-t border-slate-100 dark:border-slate-800/80 text-center text-[11px] sm:text-xs text-slate-400 dark:text-slate-500 flex items-center justify-between">
+      <span>&copy; <span id="footerYear">2026</span> <strong class="text-slate-600 dark:text-slate-300 font-semibold">Aplikasi Pribadi</strong></span>
+      <span id="syncStatusLabel" class="inline-flex items-center gap-1">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <span>Siap Digunakan</span>
+      </span>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: LOGIN ADMIN                                                  -->
+  <!-- ===================================================================== -->
+  <div id="modalLogin" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 relative animate-[fadeIn_0.2s_ease]">
+      <button type="button" onclick="closeModal('modalLogin')" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="11" width="16" height="10" rx="2.5"/>
+          <path stroke-linecap="round" d="M8 11V7a4 4 0 118 0v4"/>
+        </svg>
+      </div>
+
+      <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Login Admin</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
+        Masuk untuk mengubah link menu serta mengunggah logo atau ikon aplikasi.
+      </p>
+
+      <div id="previewLoginHint" class="hidden mb-4 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-300">
+        <strong>Mode Preview Aktif:</strong> Gunakan username <code class="font-mono font-bold">admin</code> dan password <code class="font-mono font-bold">123456</code>.
+      </div>
+
+      <form id="formLoginAdmin" onsubmit="handleAdminLogin(event)" class="space-y-3.5">
+        <div>
+          <label for="inputUsername" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Username</label>
+          <input id="inputUsername" type="text" required autocomplete="username" placeholder="Masukkan username admin"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="inputPassword" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Password</label>
+          <input id="inputPassword" type="password" required autocomplete="current-password" placeholder="Masukkan password"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <button id="btnSubmitLogin" type="submit"
+          class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+          <span>Masuk ke Panel Admin</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: PANEL ADMIN (KELOLA LINK, UPLOAD IKON & LOGO, KEAMANAN)      -->
+  <!-- ===================================================================== -->
+  <div id="modalAdminPanel" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-2 sm:p-4">
+    <div class="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      
+      <!-- Header Panel Admin -->
+      <div class="px-4 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-900">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <span>Panel Pengaturan Admin</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">Aktif</span>
+          </h2>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Kelola tautan 15 menu dan unggah foto logo/ikon</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="handleAdminLogout()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 transition">
+            Keluar
+          </button>
+          <button type="button" onclick="closeModal('modalAdminPanel')" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Navigasi Admin -->
+      <div class="px-4 sm:px-6 pt-3 border-b border-slate-100 dark:border-slate-800 flex gap-2 overflow-x-auto">
+        <button id="tabBtnMenus" type="button" onclick="switchAdminTab('menus')"
+          class="px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 whitespace-nowrap">
+          1. Edit Link &amp; Ikon Menu
+        </button>
+        <button id="tabBtnLogo" type="button" onclick="switchAdminTab('logo')"
+          class="px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap">
+          2. Logo Utama &amp; Ikon PWA
+        </button>
+        <button id="tabBtnSecurity" type="button" onclick="switchAdminTab('security')"
+          class="px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap">
+          3. Keamanan Akun
+        </button>
+      </div>
+
+      <!-- Isi Tab Admin -->
+      <div class="p-4 sm:p-6 overflow-y-auto custom-scroll flex-1 space-y-5">
+        
+        <!-- TAB 1: DAFTAR MENU & EDITOR -->
+        <div id="adminTabMenus" class="space-y-4">
+          <div class="p-3 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/60 text-xs text-indigo-800 dark:text-indigo-300">
+            Klik tombol <strong>Edit</strong> pada salah satu menu di bawah untuk mengganti link URL, judul menu, atau mengunggah foto ikon baru.
+          </div>
+
+          <!-- Form Editor Menu (Muncul saat tombol Edit diklik) -->
+          <form id="formEditMenu" onsubmit="handleSaveMenu(event)" class="hidden p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-indigo-200 dark:border-indigo-800 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 id="editMenuHeading" class="text-sm font-extrabold text-indigo-700 dark:text-indigo-300">Edit Menu #1</h3>
+              <button type="button" onclick="cancelEditMenu()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white">Batal</button>
+            </div>
+            <input type="hidden" id="editMenuId" />
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Menu</label>
+                <input id="editMenuName" type="text" required maxlength="40"
+                  class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Link Tujuan (URL)</label>
+                <input id="editMenuUrl" type="url" required placeholder="https://..."
+                  class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+            </div>
+
+            <!-- Upload Foto Ikon Menu -->
+            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div id="editMenuIconPreview" class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden border border-slate-200 dark:border-slate-700 flex-shrink-0"></div>
+                <div>
+                  <p class="text-xs font-bold text-slate-800 dark:text-slate-200">Ikon Menu</p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Unggah foto (PNG/JPG/WebP) atau gunakan ikon bawaan.</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 w-full sm:w-auto">
+                <label class="flex-1 sm:flex-initial cursor-pointer text-center px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                  <span>Upload Foto</span>
+                  <input id="inputMenuIconFile" type="file" accept="image/*" class="hidden" onchange="previewMenuIconUpload(event)" />
+                </label>
+                <button type="button" onclick="resetMenuIconToDefault()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition">
+                  Ikon Bawaan
+                </button>
+              </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" onclick="cancelEditMenu()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200/70 dark:bg-slate-700 text-slate-700 dark:text-slate-200">Batal</button>
+              <button id="btnSaveMenu" type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+                Simpan Perubahan Menu
+              </button>
+            </div>
+          </form>
+
+          <!-- Daftar 15 Menu -->
+          <div id="adminMenuList" class="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden"></div>
+        </div>
+
+        <!-- TAB 2: LOGO UTAMA APLIKASI & GENERATOR IKON PWA -->
+        <div id="adminTabLogo" class="hidden space-y-5">
+          <form onsubmit="handleSaveAppLogo(event)" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Ganti Logo Utama Aplikasi</h3>
+            
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+              <div id="adminLogoPreviewBox" class="w-20 h-20 rounded-3xl bg-white dark:bg-slate-900 border-2 border-dashed border-indigo-300 dark:border-indigo-700 flex items-center justify-center overflow-hidden shadow-sm flex-shrink-0"></div>
+              <div class="space-y-2 text-center sm:text-left flex-1">
+                <p class="text-xs text-slate-600 dark:text-slate-300">
+                  Pilih foto dari galeri HP atau komputer Anda. Sistem otomatis menyesuaikan ukuran menjadi <strong>512×512 px</strong> agar tajam dan cepat dimuat.
+                </p>
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-sm">
+                    <span>Pilih Foto Logo</span>
+                    <input id="inputAppLogoFile" type="file" accept="image/*" class="hidden" onchange="previewAppLogoUpload(event)" />
+                  </label>
+                  <button type="button" onclick="resetAppLogoToDefault()" class="px-3.5 py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold transition">
+                    Reset Logo Bawaan
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Judul Aplikasi</label>
+                <input id="editAppTitle" type="text" required maxlength="35" value="Aplikasi Pribadi"
+                  class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Subjudul Singkat</label>
+                <input id="editAppSubtitle" type="text" required maxlength="60" value="Akses Cepat Pembelajaran & Produk Digital"
+                  class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button id="btnSaveAppLogo" type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                Simpan Logo &amp; Identitas
+              </button>
+            </div>
+          </form>
+
+          <!-- Utilitas Export Ikon PWA PNG (Untuk Folder icons/ di GitHub & Vercel) -->
+          <div class="p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900/60 space-y-3">
+            <h4 class="text-xs sm:text-sm font-extrabold text-sky-900 dark:text-sky-300">Export File Ikon PWA (.PNG) untuk GitHub / Vercel</h4>
+            <p class="text-xs text-sky-800/90 dark:text-sky-300/80">
+              Unduh file PNG siap pakai dari logo saat ini untuk dimasukkan ke dalam folder <code class="font-mono font-bold">icons/</code> pada repository GitHub Anda:
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="downloadPwaIconPng(192, 'icon-192.png', false)" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-sky-200 dark:border-sky-800 text-xs font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-100/60 transition">
+                Unduh icon-192.png
+              </button>
+              <button type="button" onclick="downloadPwaIconPng(512, 'icon-512.png', false)" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-sky-200 dark:border-sky-800 text-xs font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-100/60 transition">
+                Unduh icon-512.png
+              </button>
+              <button type="button" onclick="downloadPwaIconPng(512, 'icon-maskable-512.png', true)" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-sky-200 dark:border-sky-800 text-xs font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-100/60 transition">
+                Unduh icon-maskable-512.png
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: KEAMANAN AKUN ADMIN -->
+        <div id="adminTabSecurity" class="hidden">
+          <form onsubmit="handleChangePassword(event)" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-3.5 max-w-md">
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Ganti Password Admin</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Disarankan segera mengganti password bawaan setelah deployment ke mode production.
+            </p>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Password Lama</label>
+              <input id="oldPassword" type="password" required minlength="6"
+                class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Password Baru (min. 6 karakter)</label>
+              <input id="newPassword" type="password" required minlength="6"
+                class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <button id="btnChangePassword" type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+              Perbarui Password
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: PETUNJUK INSTALL PWA MANUAL                                  -->
+  <!-- ===================================================================== -->
+  <div id="modalInstallHelp" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 relative">
+      <button type="button" onclick="closeModal('modalInstallHelp')" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mb-2">Install Aplikasi Pribadi</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+        Pasang aplikasi ini ke layar utama HP atau desktop agar terbuka penuh seperti aplikasi native:
+      </p>
+      <div class="space-y-3 text-xs text-slate-700 dark:text-slate-300">
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80">
+          <p class="font-bold text-indigo-600 dark:text-indigo-400 mb-1">Android (Google Chrome)</p>
+          <p>Ketuk ikon <strong>titik tiga (⋮)</strong> di pojok kanan atas browser, lalu pilih <strong>"Install aplikasi"</strong> atau <strong>"Tambahkan ke layar utama"</strong>.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80">
+          <p class="font-bold text-emerald-600 dark:text-emerald-400 mb-1">iPhone / iPad (Safari)</p>
+          <p>Ketuk ikon <strong>Bagikan (Share)</strong> di bagian bawah layar, geser ke bawah dan pilih <strong>"Tambah ke Layar Utama" (Add to Home Screen)</strong>.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80">
+          <p class="font-bold text-amber-600 dark:text-amber-400 mb-1">Laptop / PC (Chrome / Edge)</p>
+          <p>Klik ikon <strong>Install (komputer dengan panah bawah)</strong> di sisi kanan kolom alamat URL browser Anda.</p>
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end">
+        <button type="button" onclick="closeModal('modalInstallHelp')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 w-[92%] max-w-sm pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT UTAMA APLIKASI                                             -->
+  <!-- ===================================================================== -->
+  <script>
+    // ==========================================
+    // KONFIGURASI APLIKASI
+    // ==========================================
+
+    // true = Mode Preview menggunakan data dummy
+    // false = Mode Production menggunakan GAS API
+    const IS_PREVIEW = false;
+
+    // URL Web App Google Apps Script
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbx6zH9cAH7qGb3QFcGmZKKeuqCfTr8hb320l5OcbZ4rFl-Gjbbpak1Qixowem1gdQ/exec";
+
+    // ==========================================
+    // KOLEKSI IKON SVG MULTI-WARNA CERIA (15 MENU)
+    // ==========================================
+    const COLORFUL_SVG_ICONS = {
+      raport: `<svg viewBox="0 0 48 48" class="w-8 h-8 sm:w-10 sm:h-10" fill="none">
+        <rect x="8" y="6" width="26" height="34" rx="5" fill="#DBEAFE"/>
+        <rect x="12" y="10" width="26" height="34" rx="5" fill="#3B82F6"/>
+        <path d="M18 19H32M18 25H28M18 31H24" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="33" cy="33" r="7" fill="#F59E0B"/>
+        <path d="M30.5 33L32.2 34.8L35.8 31.2" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      piket: `<svg viewBox="0 0 48 48" class="w-8 h-8 sm:w-10 sm:h-10" fill="none">
+        <rect x="7" y="10" width="34" height="30" rx="6" fill="#D1FAE5"/>
+        <path d="M7 16C7 12.6863 9.68629 10 13 10H35C38.3137 10 41 12.6863 41 16V19H7V16Z" fill="#10B981"/>
+        <rect x="15" y="6" width="4" height="8" rx="2" fill="#059669"/>
+        <rect x="29" y="6" width="4" height="8" rx="2" fill="#059669"/>
+        <circle cx="17" cy="26" r="2.5" fill="#F59E0B"/>
+        <circle cx="24" cy="26" r="2.5" fill="#3B82F6"/>
+        <circle cx="31" cy="26" r="2.5" fill="#EC4899"/>
+        <path d="M15 33H33" stroke="#059669" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>`,
+      tahsin: `<svg viewBox="0 0 48 48" class="w-8 h-8 sm:w-10 sm:h-10" fill="none">
+        <path d="M24 12C19 9 12 9 7 11V37C12 35 19 35 24 38C29 35 36 35 41 37V11C36 9 29 9 24 12Z" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M24 12V38" stroke="#F59E0B" stroke-width="2.4"/>
+        <path d="M12 18H19M12 24H19M29 18H36M29 24H36" stroke="#10B981" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="36" cy="12" r="5" fill="#EC4899"/>
+      </svg>`,
+      catatan: `<svg viewBox="0 0 48 48" class="w-8 h-8 sm:w-10 sm:h-10" fill="none">
+        <rect x="9" y="7" width="26" height="34" rx="5" fill="#EDE9FE"/>
+        <path d="M15 16H29M15 22H29M15 28H23" stroke="#7C3AED" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M28 33L38 23L42 27L32 37H28V33Z" fill="#F97316"/>
+        <path d="M36 25L40 29" stroke="#FFFFFF" stroke-width="2"/>
+      </svg>`,
+      goal: `<svg viewBox="0 0 48 48" class="w-8 h-8 sm:w-10 sm:h-10" fill="none">
+        <circle cx="24" cy="25" r="16" fill="#FFE4E6"/>
+        <circle cx="24" cy="25" r="11" fill="#FB7185"/>
+        <circle cx="24" cy="25" r="6" fill="#FFFFFF"/>
+        <circle cx="24" cy="25" r="3" fill="#E11D48"/>
+        <path d="M35 10L25 24" stroke="#4F46E5" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M33 8H38V13" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      cover: `<svg viewBox="0 0 48 48" class="w-8 h-8 sm:w-10 sm:h-10" fill="none">
+        <rect x="7" y="9" width="34" height="30" rx="6" fill="#E0F2FE"/>
+        <circle cx="17" cy="18" r="4" fill="#F59E0B"/>
+        <path d="M9 34L19 23L27 31L33 25L39 34H9Z" fill="#0284C7"/>
+        <path d="M23 34L33 24L40 34H23Z" fill="#38BDF8"/>
+      </svg>`,
+      toko: `<svg viewBox="0 0 48 48" class="w-8 h-8 sm:w-10 sm:h-10" fill="none">
+        <path d="M8 18H40V38C40 40.2091 38.2091 42 36 42H12C9.79086 42 8 40.2091 8 38V18Z" fill="#CCFBF1"/>
+        <path d="M6 18L10 9H38L42 18C42 20.5 39.5 22 37.5 22C35.5 22 33.5 20.5 33.5 18C33.5 20.5 31 22 28.8 22C26.5 22 24 20.5 24 18C24 20.5 21.5 22 19.2 22C17 22 14.5 20.5 14.5 18C14.5 20.5 12.5 22 10.5 22C8.5 22 6 20.5 6 18Z" fill="#14B8A6"/>
+        <rect x="19" y="28" width="10" height="14" rx="2" fill="#F59E0B"/>
+      </svg>`,
+      tips: `<svg viewBox="0 0 48 48" class="w-8 h-8 sm:w-10 sm:h-10" fill="none">
+        <path d="M24 7C16.8203 7 11 12.8203 11 20C11 24.75 13.55 28.9 17.35 31.15C18.1 31.6 18.5 32.4 18.5 33.25V35H29.5V33.25C29.5 32.4 29.9 31.6 30.65 31.15C34.45 28.9 37 24.75 37 20C37 12.8203 31.1797 7 24 7Z" fill="#FEF08A" stroke="#EAB308" stroke-width="2.4"/>
+        <rect x="19" y="36" width="10" height="5" rx="2.5" fill="#6366F1"/>
+        <path d="M24 14V22M20 18H28" stroke="#F97316" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>`,
+      tutorial: `<svg viewBox="0 0 48 48" class="w-8 h-8 sm:w-10 sm:h-10" fill="none">
+        <rect x="6" y="10" width="36" height="26" rx="6" fill="#FEE2E2"/>
+        <rect x="9" y="13" width="30" height="20" rx="4" fill="#EF4444"/>
+        <path d="M21 18L30 23L21 28V18Z" fill="#FFFFFF"/>
+        <circle cx="37" cy="36" r="5" fill="#3B82F6"/>
+      </svg>`,
+      landing: `<svg viewBox="0 0 48 48" class="w-8 h-8 sm:w-10 sm:h-10" fill="none">
+        <rect x="7" y="9" width="34" height="30" rx="5" fill="#E0E7FF"/>
+        <path d="M7 14C7 11.2386 9.23858 9 12 9H36C38.7614 9 41 11.2386 41 14V17H7V14Z" fill="#4F46E5"/>
+        <circle cx="12" cy="13" r="1.5" fill="#FB7185"/>
+        <circle cx="16.5" cy="13" r="1.5" fill="#FBBF24"/>
+        <circle cx="21" cy="13" r="1.5" fill="#34D399"/>
+        <rect x="12" y="22" width="13" height="12" rx="3" fill="#06B6D4"/>
+        <path d="M29 23H36M29 28H36M29 33H34" stroke="#4F46E5" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>`,
+      game: `<svg viewBox="0 0 48 48" class="w-8 h-8 sm:w-10 sm:h-10" fill="none">
+        <rect x="6" y="14" width="36" height="22" rx="11" fill="#8B5CF6"/>
+        <path d="M16 21V29M12 25H20" stroke="#FDE047" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="31" cy="22" r="2.3" fill="#34D399"/>
+        <circle cx="35" cy="27" r="2.3" fill="#FB7185"/>
+        <path d="M24 14V9" stroke="#A78BFA" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>`,
+      wagrup: `<svg viewBox="0 0 48 48" class="w-8 h-8 sm:w-10 sm:h-10" fill="none">
+        <path d="M24 7C14.6112 7 7 14.3873 7 23.5C7 26.82 8.01 29.91 9.75 32.5L7.5 40.5L15.8 38.3C18.25 39.55 21.04 40.25 24 40.25C33.3888 40.25 41 32.8627 41 23.75C41 14.6373 33.3888 7 24 7Z" fill="#22C55E"/>
+        <path d="M18.5 17.5C18 16.5 17.2 16.5 16.6 16.5C15.8 16.5 14.8 17.4 14.8 19C14.8 21.3 16.7 24.3 19.6 26.8C22.5 29.3 25.3 30.3 27.6 30.3C29.4 30.3 30.4 29.1 30.6 28.2C30.8 27.5 30.7 26.9 30.1 26.6L27.5 25.4C27 25.2 26.5 25.3 26.1 25.8L25.1 27C23.4 26.2 21.3 24.4 20.4 22.6L21.5 21.5C21.9 21.1 22 20.5 21.8 20L20.6 17.5H18.5Z" fill="#FFFFFF"/>
+        <circle cx="36" cy="12" r="5" fill="#F59E0B"/>
+      </svg>`,
+      ibadah: `<svg viewBox="0 0 48 48" class="w-8 h-8 sm:w-10 sm:h-10" fill="none">
+        <path d="M24 8C17 13 13 18 13 24H35C35 18 31 13 24 8Z" fill="#10B981"/>
+        <rect x="10" y="24" width="28" height="16" rx="3" fill="#D1FAE5" stroke="#059669" stroke-width="2.2"/>
+        <path d="M20 40V32C20 29.7909 21.7909 28 24 28C26.2091 28 28 29.7909 28 32V40" fill="#F59E0B"/>
+        <circle cx="24" cy="5.5" r="2" fill="#F59E0B"/>
+      </svg>`,
+      pilihan: `<svg viewBox="0 0 48 48" class="w-8 h-8 sm:w-10 sm:h-10" fill="none">
+        <rect x="8" y="8" width="14" height="14" rx="4" fill="#3B82F6"/>
+        <rect x="26" y="8" width="14" height="14" rx="4" fill="#EC4899"/>
+        <rect x="8" y="26" width="14" height="14" rx="4" fill="#F59E0B"/>
+        <path d="M33 26L35.1 30.3L39.8 31L36.4 34.3L37.2 39L33 36.8L28.8 39L29.6 34.3L26.2 31L30.9 30.3L33 26Z" fill="#10B981"/>
+      </svg>`,
+      bonus: `<svg viewBox="0 0 48 48" class="w-8 h-8 sm:w-10 sm:h-10" fill="none">
+        <rect x="9" y="21" width="30" height="19" rx="4" fill="#F43F5E"/>
+        <rect x="7" y="15" width="34" height="7" rx="3" fill="#FB7185"/>
+        <rect x="21.5" y="15" width="5" height="25" fill="#FDE047"/>
+        <path d="M24 15C24 15 17 15 17 10.5C17 8.5 18.8 7 20.8 7C23 7 24 10.5 24 15Z" stroke="#F59E0B" stroke-width="2.6" fill="#FEF08A"/>
+        <path d="M24 15C24 15 31 15 31 10.5C31 8.5 29.2 7 27.2 7C25 7 24 10.5 24 15Z" stroke="#F59E0B" stroke-width="2.6" fill="#FEF08A"/>
+      </svg>`
+    };
+
+    // ==========================================
+    // DATA MENU DEFAULT (15 MENU SESUAI SPESIFIKASI)
+    // ==========================================
+    const DEFAULT_MENUS = [
+      { id: 1, urutan: 1, nama_menu: "Raport Boarding", url: "https://sites.google.com/view/adam-akmal-arsyad/pilih-kelas-sd", icon_type: "svg", icon_value: "raport", accent: "#3B82F6" },
+      { id: 2, urutan: 2, nama_menu: "Piket Guru Tahfidz", url: "https://sites.google.com/view/generasi554/worksheTat", icon_type: "svg", icon_value: "piket", accent: "#10B981" },
+      { id: 3, urutan: 3, nama_menu: "Tahsin Teladan", url: "https://sites.google.com/view/generasi554/flash-card", icon_type: "svg", icon_value: "tahsin", accent: "#F59E0B" },
+      { id: 4, urutan: 4, nama_menu: "Catatan Siswa", url: "https://sites.google.com/view/generasi554/e-book", icon_type: "svg", icon_value: "catatan", accent: "#8B5CF6" },
+      { id: 5, urutan: 5, nama_menu: "Goal Setting Siswa", url: "https://sites.google.com/view/generasi554/link-produk", icon_type: "svg", icon_value: "goal", accent: "#F43F5E" },
+      { id: 6, urutan: 6, nama_menu: "Cover Produk", url: "https://drive.google.com/drive/folders/1rhkD64BzeoCNTu-5MsNWr0V9XKROIrEz?usp=drive_link", icon_type: "svg", icon_value: "cover", accent: "#0EA5E9" },
+      { id: 7, urutan: 7, nama_menu: "Template Toko", url: "https://sites.google.com/view/opick-digital-081331661370/merapikan-toko", icon_type: "svg", icon_value: "toko", accent: "#14B8A6" },
+      { id: 8, urutan: 8, nama_menu: "Tips", url: "https://drive.google.com/drive/folders/1pyFeRdtzHqgOY0XFiwFUZ1WC3eERb3PT?usp=drive_link", icon_type: "svg", icon_value: "tips", accent: "#EAB308" },
+      { id: 9, urutan: 9, nama_menu: "Tutorial Lynk.id", url: "https://sites.google.com/view/adam-akmal-arsyad/tutorial", icon_type: "svg", icon_value: "tutorial", accent: "#EF4444" },
+      { id: 10, urutan: 10, nama_menu: "Landing Page", url: "https://sites.google.com/view/opick-digital-081331661370/landing-page", icon_type: "svg", icon_value: "landing", accent: "#4F46E5" },
+      { id: 11, urutan: 11, nama_menu: "Game", url: "https://digitalprodukno1.my.canva.site/edukasi", icon_type: "svg", icon_value: "game", accent: "#7C3AED" },
+      { id: 12, urutan: 12, nama_menu: "WA Grup", url: "https://chat.whatsapp.com/EGX2EAZQjva0gitTzQgfru?mode=hqctcla", icon_type: "svg", icon_value: "wagrup", accent: "#22C55E" },
+      { id: 13, urutan: 13, nama_menu: "Panduan Ibadah", url: "https://www.digitalprodukno1seindonesia.my.id/panduan-ibadah", icon_type: "svg", icon_value: "ibadah", accent: "#059669" },
+      { id: 14, urutan: 14, nama_menu: "Aplikasi Pilihan", url: "https://sites.google.com/view/opick-digital-081331661370/bonus-aplikasi", icon_type: "svg", icon_value: "pilihan", accent: "#EC4899" },
+      { id: 15, urutan: 15, nama_menu: "Bonus", url: "https://sites.google.com/view/opick-digital-081331661370/bonus", icon_type: "svg", icon_value: "bonus", accent: "#E11D48" }
+    ];
+
+    // ==========================================
+    // STATE APLIKASI
+    // ==========================================
+    let appState = {
+      menus: [],
+      settings: {
+        app_title: "Aplikasi Pribadi",
+        app_subtitle: "Akses Cepat Pembelajaran & Produk Digital",
+        app_logo_type: "svg",
+        app_logo_url: ""
+      },
+      adminToken: sessionStorage.getItem("ap_admin_token") || null,
+      editingMenuId: null,
+      pendingMenuImageBase64: null,
+      pendingMenuResetDefault: false,
+      pendingAppLogoBase64: null,
+      pendingAppLogoResetDefault: false
+    };
+
+    let deferredPrompt = null;
+    let swRegistration = null;
+
+    // ==========================================
+    // INISIALISASI APLIKASI
+    // ==========================================
+    document.addEventListener("DOMContentLoaded", () => {
+      initTheme();
+      initClock();
+      initNetworkMonitor();
+      registerServiceWorker();
+
+      if (IS_PREVIEW) {
+        document.getElementById("previewBadge").classList.remove("hidden");
+        document.getElementById("previewLoginHint").classList.remove("hidden");
+      }
+
+      loadApplicationData();
+    });
+
+    // ==========================================
+    // MANAJEMEN TEMA (LIGHT WHITE / DARK MODE)
+    // ==========================================
+    function initTheme() {
+      const savedTheme = localStorage.getItem("ap_theme") || "light";
+      applyTheme(savedTheme);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains("dark");
+      const nextTheme = isDark ? "light" : "dark";
+      localStorage.setItem("ap_theme", nextTheme);
+      applyTheme(nextTheme);
+    }
+
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      const iconSun = document.getElementById("iconSun");
+      const iconMoon = document.getElementById("iconMoon");
+      const metaTheme = document.getElementById("metaThemeColor");
+
+      if (theme === "dark") {
+        html.classList.add("dark");
+        iconSun.classList.remove("hidden");
+        iconMoon.classList.add("hidden");
+        metaTheme.setAttribute("content", "#020617");
+      } else {
+        html.classList.remove("dark");
+        iconSun.classList.add("hidden");
+        iconMoon.classList.remove("hidden");
+        metaTheme.setAttribute("content", "#FFFFFF");
+      }
+    }
+
+    // ==========================================
+    // WIDGET WAKTU, HARI, DAN TANGGAL (SPASI DEKAT)
+    // ==========================================
+    function initClock() {
+      const namaHari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      const namaBulan = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+
+      function updateDateTime() {
+        const now = new Date();
+        const jam = String(now.getHours()).padStart(2, "0");
+        const menit = String(now.getMinutes()).padStart(2, "0");
+        const detik = String(now.getSeconds()).padStart(2, "0");
+
+        const hari = namaHari[now.getDay()];
+        const tanggal = now.getDate();
+        const bulan = namaBulan[now.getMonth()];
+        const tahun = now.getFullYear();
+
+        document.getElementById("liveClock").textContent = `${jam}:${menit}:${detik}`;
+        document.getElementById("liveDay").textContent = hari;
+        document.getElementById("liveDate").textContent = `${tanggal} ${bulan} ${tahun}`;
+        document.getElementById("footerYear").textContent = tahun;
+      }
+
+      updateDateTime();
+      setInterval(updateDateTime, 1000);
+    }
+
+    // ==========================================
+    // PEMUATAN DATA (PREVIEW VS PRODUCTION GAS)
+    // ==========================================
+    async function loadApplicationData() {
+      const skeleton = document.getElementById("menuLoadingSkeleton");
+      const grid = document.getElementById("menuGrid");
+
+      if (IS_PREVIEW) {
+        // Pisahkan data preview dari production
+        const previewCache = sessionStorage.getItem("ap_preview_state");
+        if (previewCache) {
+          const parsed = JSON.parse(previewCache);
+          appState.menus = parsed.menus;
+          appState.settings = parsed.settings;
+        } else {
+          appState.menus = JSON.parse(JSON.stringify(DEFAULT_MENUS));
+        }
+        renderAllUI();
+        skeleton.classList.add("hidden");
+        grid.classList.remove("hidden");
+        return;
+      }
+
+      // MODE PRODUCTION: Muat dari cache lokal dulu agar instan, lalu sinkron ke GAS
+      const prodCache = localStorage.getItem("ap_prod_cache");
+      if (prodCache) {
+        try {
+          const parsed = JSON.parse(prodCache);
+          appState.menus = parsed.menus || JSON.parse(JSON.stringify(DEFAULT_MENUS));
+          appState.settings = Object.assign(appState.settings, parsed.settings || {});
+          renderAllUI();
+          skeleton.classList.add("hidden");
+          grid.classList.remove("hidden");
+        } catch (e) {
+          console.warn("Cache lokal tidak valid:", e);
+        }
+      }
+
+      try {
+        if (!GAS_URL || GAS_URL === "URL_DEPLOY_GAS_ANDA") {
+          throw new Error("GAS_URL belum dikonfigurasi.");
+        }
+        const response = await fetch(`${GAS_URL}?action=getPublicData`, { method: "GET" });
+        const result = await response.json();
+
+        if (result.success && result.data) {
+          appState.menus = (result.data.menus && result.data.menus.length > 0)
+            ? result.data.menus
+            : JSON.parse(JSON.stringify(DEFAULT_MENUS));
+          if (result.data.settings) {
+            appState.settings = Object.assign(appState.settings, result.data.settings);
+          }
+          localStorage.setItem("ap_prod_cache", JSON.stringify({
+            menus: appState.menus,
+            settings: appState.settings
+          }));
+          updateSyncStatus(true, "Tersinkron");
+        } else {
+          throw new Error(result.message || "Gagal memuat data server.");
+        }
+      } catch (err) {
+        console.warn("Fallback ke data default/cache:", err.message);
+        if (appState.menus.length === 0) {
+          appState.menus = JSON.parse(JSON.stringify(DEFAULT_MENUS));
+        }
+        updateSyncStatus(false, "Mode Offline / Lokal");
+      } finally {
+        renderAllUI();
+        skeleton.classList.add("hidden");
+        grid.classList.remove("hidden");
+      }
+    }
+
+    function savePreviewState() {
+      if (IS_PREVIEW) {
+        sessionStorage.setItem("ap_preview_state", JSON.stringify({
+          menus: appState.menus,
+          settings: appState.settings
+        }));
+      }
+    }
+
+    function updateSyncStatus(isOnline, label) {
+      const el = document.getElementById("syncStatusLabel");
+      const dotColor = isOnline ? "bg-emerald-500" : "bg-amber-500";
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span><span>${escapeHtml(label)}</span>`;
+    }
+
+    // ==========================================
+    // RENDER UI UTAMA (HEADER & 15 MENU 3 KOLOM)
+    // ==========================================
+    function renderAllUI() {
+      renderHeaderBranding();
+      renderMenuGrid();
+      if (appState.adminToken) {
+        renderAdminMenuList();
+      }
+    }
+
+    function renderHeaderBranding() {
+      document.getElementById("appTitleText").textContent = appState.settings.app_title || "Aplikasi Pribadi";
+      document.getElementById("appSubtitleText").textContent = appState.settings.app_subtitle || "Akses Cepat Pembelajaran & Produk Digital";
+      document.title = appState.settings.app_title || "Aplikasi Pribadi";
+
+      const logoInner = document.getElementById("appLogoInner");
+      if (appState.settings.app_logo_type === "image" && appState.settings.app_logo_url) {
+        logoInner.innerHTML = `<img src="${escapeAttr(appState.settings.app_logo_url)}" alt="Logo Aplikasi" class="w-full h-full object-cover" />`;
+      } else {
+        logoInner.innerHTML = `
+          <svg class="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="6" width="16" height="16" rx="5" fill="#4F46E5"/>
+            <rect x="26" y="6" width="16" height="16" rx="5" fill="#F59E0B"/>
+            <rect x="6" y="26" width="16" height="16" rx="5" fill="#10B981"/>
+            <circle cx="34" cy="34" r="8" fill="#EC4899"/>
+            <circle cx="14" cy="14" r="3" fill="#FFFFFF"/>
+            <path d="M31 34L33 36L37 32" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`;
+      }
+    }
+
+    function getMenuIconHtml(menu, sizeClass = "w-8 h-8 sm:w-10 sm:h-10") {
+      if (menu.icon_type === "image" && menu.icon_value) {
+        return `<img src="${escapeAttr(menu.icon_value)}" alt="${escapeAttr(menu.nama_menu)}" class="w-full h-full object-cover rounded-xl" loading="lazy" />`;
+      }
+      const presetKey = menu.icon_value && COLORFUL_SVG_ICONS[menu.icon_value]
+        ? menu.icon_value
+        : DEFAULT_MENUS[(menu.id - 1) % DEFAULT_MENUS.length].icon_value;
+      const svgRaw = COLORFUL_SVG_ICONS[presetKey] || COLORFUL_SVG_ICONS.raport;
+      return svgRaw.replace('class="w-8 h-8 sm:w-10 sm:h-10"', `class="${sizeClass}"`);
+    }
+
+    function renderMenuGrid() {
+      const grid = document.getElementById("menuGrid");
+      const sortedMenus = [...appState.menus].sort((a, b) => Number(a.urutan) - Number(b.urutan));
+
+      grid.innerHTML = sortedMenus.map((menu) => {
+        const accent = menu.accent || "#4F46E5";
+        const safeUrl = sanitizeUrl(menu.url);
+        return `
+          <a href="${escapeAttr(safeUrl)}" target="_blank" rel="noopener noreferrer"
+            class="menu-card group flex flex-col items-center justify-center text-center p-2.5 sm:p-4 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 shadow-card hover:shadow-card-hover dark:shadow-dark-card">
+            
+            <!-- Garis Aksen Warna Atas Halus -->
+            <span class="absolute top-0 inset-x-4 h-0.5 rounded-b-full opacity-75 group-hover:opacity-100 transition" style="background-color: ${escapeAttr(accent)};"></span>
+
+            <!-- Wadah Ikon Berwarna -->
+            <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center mb-2 sm:mb-2.5 transition-transform duration-200 group-hover:scale-105 overflow-hidden"
+              style="background-color: ${hexToRgba(accent, 0.11)};">
+              ${getMenuIconHtml(menu)}
+            </div>
+
+            <!-- Nama Menu -->
+            <span class="text-[11px] sm:text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 leading-tight line-clamp-2">
+              ${escapeHtml(menu.nama_menu)}
+            </span>
+          </a>
+        `;
+      }).join("");
+    }
+
+    // ==========================================
+    // AUTENTIKASI & PANEL ADMIN
+    // ==========================================
+    function openAdminGate() {
+      if (appState.adminToken) {
+        openModal("modalAdminPanel");
+        renderAdminMenuList();
+      } else {
+        openModal("modalLogin");
+      }
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById("inputUsername").value.trim();
+      const password = document.getElementById("inputPassword").value;
+      const btn = document.getElementById("btnSubmitLogin");
+
+      if (!username || !password) {
+        showToast("Username dan password wajib diisi.", "error");
+        return;
+      }
+
+      setButtonLoading(btn, true, "Memverifikasi...");
+
+      try {
+        if (IS_PREVIEW) {
+          // Akun khusus mode preview sesuai standar
+          if (username === "admin" && password === "123456") {
+            appState.adminToken = "PREVIEW_TOKEN_" + Date.now();
+            sessionStorage.setItem("ap_admin_token", appState.adminToken);
+            closeModal("modalLogin");
+            document.getElementById("formLoginAdmin").reset();
+            openModal("modalAdminPanel");
+            renderAdminMenuList();
+            showToast("Berhasil masuk sebagai Admin (Mode Preview).", "success");
+          } else {
+            showToast("Username atau password preview salah.", "error");
+          }
+          return;
+        }
+
+        // MODE PRODUCTION: Verifikasi ke Backend GAS
+        const res = await postToGas({
+          action: "login",
+          username: username,
+          password: password
+        });
+
+        if (res.success && res.data && res.data.token) {
+          appState.adminToken = res.data.token;
+          sessionStorage.setItem("ap_admin_token", appState.adminToken);
+          closeModal("modalLogin");
+          document.getElementById("formLoginAdmin").reset();
+          openModal("modalAdminPanel");
+          renderAdminMenuList();
+          showToast("Login Admin berhasil.", "success");
+        } else {
+          showToast(res.message || "Login gagal. Periksa kredensial Anda.", "error");
+        }
+      } catch (err) {
+        showToast("Gagal terhubung ke server: " + err.message, "error");
+      } finally {
+        setButtonLoading(btn, false, "Masuk ke Panel Admin");
+      }
+    }
+
+    async function handleAdminLogout() {
+      const token = appState.adminToken;
+      appState.adminToken = null;
+      sessionStorage.removeItem("ap_admin_token");
+      closeModal("modalAdminPanel");
+
+      if (!IS_PREVIEW && token) {
+        try {
+          await postToGas({ action: "logout", token: token });
+        } catch (e) {
+          console.warn("Logout server warning:", e);
+        }
+      }
+      showToast("Anda telah keluar dari mode Admin.", "info");
+    }
+
+    function switchAdminTab(tabName) {
+      const tabs = ["menus", "logo", "security"];
+      tabs.forEach((t) => {
+        const panel = document.getElementById("adminTab" + t.charAt(0).toUpperCase() + t.slice(1));
+        const btn = document.getElementById("tabBtn" + t.charAt(0).toUpperCase() + t.slice(1));
+        if (t === tabName) {
+          panel.classList.remove("hidden");
+          btn.classList.add("border-indigo-600", "text-indigo-600", "dark:text-indigo-400", "font-bold");
+          btn.classList.remove("border-transparent", "text-slate-500");
+        } else {
+          panel.classList.add("hidden");
+          btn.classList.remove("border-indigo-600", "text-indigo-600", "dark:text-indigo-400", "font-bold");
+          btn.classList.add("border-transparent", "text-slate-500");
+        }
+      });
+
+      if (tabName === "logo") {
+        initLogoSettingsTab();
+      }
+    }
+
+    // ==========================================
+    // CRUD MENU & UPLOAD IKON MENU
+    // ==========================================
+    function renderAdminMenuList() {
+      const listEl = document.getElementById("adminMenuList");
+      const sorted = [...appState.menus].sort((a, b) => Number(a.urutan) - Number(b.urutan));
+
+      listEl.innerHTML = sorted.map((menu) => `
+        <div class="p-3 bg-white dark:bg-slate-900 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden flex-shrink-0">
+              ${getMenuIconHtml(menu, "w-7 h-7")}
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                ${menu.urutan}. ${escapeHtml(menu.nama_menu)}
+              </p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                ${escapeHtml(menu.url)}
+              </p>
+            </div>
+          </div>
+          <button type="button" onclick="startEditMenu(${menu.id})"
+            class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900 text-indigo-600 dark:text-indigo-300 text-xs font-bold flex-shrink-0 transition">
+            Edit
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function startEditMenu(menuId) {
+      const menu = appState.menus.find((m) => Number(m.id) === Number(menuId));
+      if (!menu) return;
+
+      appState.editingMenuId = menu.id;
+      appState.pendingMenuImageBase64 = null;
+      appState.pendingMenuResetDefault = false;
+
+      document.getElementById("editMenuHeading").textContent = `Edit Menu #${menu.urutan}: ${menu.nama_menu}`;
+      document.getElementById("editMenuId").value = menu.id;
+      document.getElementById("editMenuName").value = menu.nama_menu;
+      document.getElementById("editMenuUrl").value = menu.url;
+      document.getElementById("inputMenuIconFile").value = "";
+      document.getElementById("editMenuIconPreview").innerHTML = getMenuIconHtml(menu, "w-8 h-8");
+
+      const form = document.getElementById("formEditMenu");
+      form.classList.remove("hidden");
+      form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function cancelEditMenu() {
+      appState.editingMenuId = null;
+      appState.pendingMenuImageBase64 = null;
+      appState.pendingMenuResetDefault = false;
+      document.getElementById("formEditMenu").classList.add("hidden");
+    }
+
+    async function previewMenuIconUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith("image/")) {
+        showToast("File harus berupa gambar (PNG/JPG/WebP).", "error");
+        return;
+      }
+
+      try {
+        const resizedBase64 = await compressImageToBase64(file, 256, 256);
+        appState.pendingMenuImageBase64 = resizedBase64;
+        appState.pendingMenuResetDefault = false;
+        document.getElementById("editMenuIconPreview").innerHTML = `<img src="${resizedBase64}" alt="Preview Ikon" class="w-full h-full object-cover" />`;
+        showToast("Foto ikon siap disimpan.", "info");
+      } catch (err) {
+        showToast("Gagal memproses gambar: " + err.message, "error");
+      }
+    }
+
+    function resetMenuIconToDefault() {
+      const menu = appState.menus.find((m) => Number(m.id) === Number(appState.editingMenuId));
+      if (!menu) return;
+      appState.pendingMenuImageBase64 = null;
+      appState.pendingMenuResetDefault = true;
+      const defaultPreset = DEFAULT_MENUS[(menu.id - 1) % DEFAULT_MENUS.length].icon_value;
+      const tempMenu = { ...menu, icon_type: "svg", icon_value: defaultPreset };
+      document.getElementById("editMenuIconPreview").innerHTML = getMenuIconHtml(tempMenu, "w-8 h-8");
+      showToast("Ikon dikembalikan ke bentuk bawaan.", "info");
+    }
+
+    async function handleSaveMenu(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById("editMenuId").value);
+      const nama_menu = document.getElementById("editMenuName").value.trim();
+      const url = document.getElementById("editMenuUrl").value.trim();
+      const btn = document.getElementById("btnSaveMenu");
+
+      if (!nama_menu || !isValidHttpUrl(url)) {
+        showToast("Pastikan nama menu terisi dan URL diawali http:// atau https://", "error");
+        return;
+      }
+
+      const menuIndex = appState.menus.findIndex((m) => Number(m.id) === id);
+      if (menuIndex === -1) return;
+
+      setButtonLoading(btn, true, "Menyimpan...");
+
+      try {
+        if (IS_PREVIEW) {
+          const updated = { ...appState.menus[menuIndex], nama_menu, url };
+          if (appState.pendingMenuImageBase64) {
+            updated.icon_type = "image";
+            updated.icon_value = appState.pendingMenuImageBase64;
+          } else if (appState.pendingMenuResetDefault) {
+            updated.icon_type = "svg";
+            updated.icon_value = DEFAULT_MENUS[(id - 1) % DEFAULT_MENUS.length].icon_value;
+          }
+          appState.menus[menuIndex] = updated;
+          savePreviewState();
+          renderAllUI();
+          cancelEditMenu();
+          showToast("Menu berhasil diperbarui (Mode Preview).", "success");
+          return;
+        }
+
+        // MODE PRODUCTION: Kirim ke GAS Backend
+        const payload = {
+          action: "updateMenu",
+          token: appState.adminToken,
+          id: id,
+          nama_menu: nama_menu,
+          url: url,
+          reset_icon: appState.pendingMenuResetDefault,
+          icon_base64: appState.pendingMenuImageBase64 || ""
+        };
+
+        const res = await postToGas(payload);
+        if (res.success && res.data && res.data.menu) {
+          appState.menus[menuIndex] = res.data.menu;
+          localStorage.setItem("ap_prod_cache", JSON.stringify({
+            menus: appState.menus,
+            settings: appState.settings
+          }));
+          renderAllUI();
+          cancelEditMenu();
+          showToast("Menu dan ikon berhasil disimpan ke server.", "success");
+        } else {
+          if (res.message && res.message.toLowerCase().includes("sesi")) {
+            handleAdminLogout();
+          }
+          showToast(res.message || "Gagal menyimpan menu.", "error");
+        }
+      } catch (err) {
+        showToast("Kesalahan jaringan: " + err.message, "error");
+      } finally {
+        setButtonLoading(btn, false, "Simpan Perubahan Menu");
+      }
+    }
+
+    // ==========================================
+    // PENGATURAN LOGO UTAMA APLIKASI
+    // ==========================================
+    function initLogoSettingsTab() {
+      appState.pendingAppLogoBase64 = null;
+      appState.pendingAppLogoResetDefault = false;
+      document.getElementById("editAppTitle").value = appState.settings.app_title || "Aplikasi Pribadi";
+      document.getElementById("editAppSubtitle").value = appState.settings.app_subtitle || "Akses Cepat Pembelajaran & Produk Digital";
+      document.getElementById("inputAppLogoFile").value = "";
+
+      const previewBox = document.getElementById("adminLogoPreviewBox");
+      if (appState.settings.app_logo_type === "image" && appState.settings.app_logo_url) {
+        previewBox.innerHTML = `<img src="${escapeAttr(appState.settings.app_logo_url)}" alt="Logo Saat Ini" class="w-full h-full object-cover" />`;
+      } else {
+        previewBox.innerHTML = document.getElementById("appLogoInner").innerHTML;
+      }
+    }
+
+    async function previewAppLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith("image/")) {
+        showToast("Silakan pilih file gambar.", "error");
+        return;
+      }
+
+      try {
+        const resizedBase64 = await compressImageToBase64(file, 512, 512);
+        appState.pendingAppLogoBase64 = resizedBase64;
+        appState.pendingAppLogoResetDefault = false;
+        document.getElementById("adminLogoPreviewBox").innerHTML = `<img src="${resizedBase64}" alt="Preview Logo Baru" class="w-full h-full object-cover" />`;
+        showToast("Foto logo siap disimpan.", "info");
+      } catch (err) {
+        showToast("Gagal memproses foto logo: " + err.message, "error");
+      }
+    }
+
+    function resetAppLogoToDefault() {
+      appState.pendingAppLogoBase64 = null;
+      appState.pendingAppLogoResetDefault = true;
+      document.getElementById("adminLogoPreviewBox").innerHTML = `
+        <svg class="w-10 h-10" viewBox="0 0 48 48" fill="none">
+          <rect x="6" y="6" width="16" height="16" rx="5" fill="#4F46E5"/>
+          <rect x="26" y="6" width="16" height="16" rx="5" fill="#F59E0B"/>
+          <rect x="6" y="26" width="16" height="16" rx="5" fill="#10B981"/>
+          <circle cx="34" cy="34" r="8" fill="#EC4899"/>
+        </svg>`;
+      showToast("Logo dikembalikan ke default.", "info");
+    }
+
+    async function handleSaveAppLogo(e) {
+      e.preventDefault();
+      const title = document.getElementById("editAppTitle").value.trim();
+      const subtitle = document.getElementById("editAppSubtitle").value.trim();
+      const btn = document.getElementById("btnSaveAppLogo");
+
+      if (!title) {
+        showToast("Judul aplikasi tidak boleh kosong.", "error");
+        return;
+      }
+
+      setButtonLoading(btn, true, "Menyimpan...");
+
+      try {
+        if (IS_PREVIEW) {
+          appState.settings.app_title = title;
+          appState.settings.app_subtitle = subtitle;
+          if (appState.pendingAppLogoBase64) {
+            appState.settings.app_logo_type = "image";
+            appState.settings.app_logo_url = appState.pendingAppLogoBase64;
+          } else if (appState.pendingAppLogoResetDefault) {
+            appState.settings.app_logo_type = "svg";
+            appState.settings.app_logo_url = "";
+          }
+          savePreviewState();
+          renderHeaderBranding();
+          showToast("Logo & identitas aplikasi diperbarui (Preview).", "success");
+          return;
+        }
+
+        const res = await postToGas({
+          action: "updateAppLogo",
+          token: appState.adminToken,
+          app_title: title,
+          app_subtitle: subtitle,
+          reset_logo: appState.pendingAppLogoResetDefault,
+          logo_base64: appState.pendingAppLogoBase64 || ""
+        });
+
+        if (res.success && res.data && res.data.settings) {
+          appState.settings = Object.assign(appState.settings, res.data.settings);
+          localStorage.setItem("ap_prod_cache", JSON.stringify({
+            menus: appState.menus,
+            settings: appState.settings
+          }));
+          renderHeaderBranding();
+          showToast("Logo utama berhasil disimpan.", "success");
+        } else {
+          showToast(res.message || "Gagal menyimpan logo.", "error");
+        }
+      } catch (err) {
+        showToast("Kesalahan jaringan: " + err.message, "error");
+      } finally {
+        setButtonLoading(btn, false, "Simpan Logo & Identitas");
+      }
+    }
+
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      const oldPassword = document.getElementById("oldPassword").value;
+      const newPassword = document.getElementById("newPassword").value;
+      const btn = document.getElementById("btnChangePassword");
+
+      if (newPassword.length < 6) {
+        showToast("Password baru minimal 6 karakter.", "error");
+        return;
+      }
+
+      if (IS_PREVIEW) {
+        showToast("Perubahan password hanya aktif pada mode Production (GAS).", "info");
+        return;
+      }
+
+      setButtonLoading(btn, true, "Memproses...");
+      try {
+        const res = await postToGas({
+          action: "changePassword",
+          token: appState.adminToken,
+          old_password: oldPassword,
+          new_password: newPassword
+        });
+
+        if (res.success) {
+          document.getElementById("oldPassword").value = "";
+          document.getElementById("newPassword").value = "";
+          showToast("Password Admin berhasil diubah.", "success");
+        } else {
+          showToast(res.message || "Gagal mengubah password.", "error");
+        }
+      } catch (err) {
+        showToast("Error: " + err.message, "error");
+      } finally {
+        setButtonLoading(btn, false, "Perbarui Password");
+      }
+    }
+
+    // ==========================================
+    // GENERATOR IKON PNG PWA (192x192 & 512x512)
+    // ==========================================
+    function downloadPwaIconPng(size, filename, isMaskable) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      // Latar belakang putih bersih / gradien lembut
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, size, size);
+
+      const pad = isMaskable ? size * 0.16 : size * 0.08;
+      const inner = size - pad * 2;
+      const gap = inner * 0.1;
+      const box = (inner - gap) / 2;
+      const r = box * 0.28;
+
+      // Gambar 4 blok warna identitas Aplikasi Pribadi
+      drawRoundRect(ctx, pad, pad, box, box, r, "#4F46E5");
+      drawRoundRect(ctx, pad + box + gap, pad, box, box, r, "#F59E0B");
+      drawRoundRect(ctx, pad, pad + box + gap, box, box, r, "#10B981");
+
+      // Lingkaran merah muda di kanan bawah
+      ctx.beginPath();
+      ctx.arc(pad + box + gap + box / 2, pad + box + gap + box / 2, box / 2, 0, Math.PI * 2);
+      ctx.fillStyle = "#EC4899";
+      ctx.fill();
+
+      // Titik putih dekoratif
+      ctx.beginPath();
+      ctx.arc(pad + box / 2, pad + box / 2, box * 0.18, 0, Math.PI * 2);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast(`File ${filename} berhasil diunduh.`, "success");
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r, color) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    // ==========================================
+    // PWA SERVICE WORKER & INSTALL PROMPT
+    // ==========================================
+    function registerServiceWorker() {
+      if (!("serviceWorker" in navigator)) return;
+      if (window.location.protocol === "blob:" || window.location.protocol === "data:") return;
+
+      window.addEventListener("load", async () => {
+        try {
+          const reg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+          swRegistration = reg;
+
+          reg.addEventListener("updatefound", () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener("statechange", () => {
+              if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                document.getElementById("swUpdateBanner").classList.remove("hidden");
+              }
+            });
+          });
+        } catch (err) {
+          console.warn("Registrasi Service Worker dilewati:", err.message);
+        }
+      });
+    }
+
+    function applySwUpdate() {
+      if (swRegistration && swRegistration.waiting) {
+        swRegistration.waiting.postMessage({ type: "SKIP_WAITING" });
+      }
+      window.location.reload();
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btnInstall = document.getElementById("btnInstallPwa");
+      btnInstall.classList.remove("hidden");
+      btnInstall.classList.add("inline-flex");
+    });
+
+    async function handleInstallClick() {
+      if (!deferredPrompt) {
+        openInstallHelpModal();
+        return;
+      }
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === "accepted") {
+        document.getElementById("btnInstallPwa").classList.add("hidden");
+      }
+      deferredPrompt = null;
+    }
+
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      document.getElementById("btnInstallPwa").classList.add("hidden");
+      showToast("Aplikasi Pribadi berhasil diinstal!", "success");
+    });
+
+    function openInstallHelpModal() {
+      openModal("modalInstallHelp");
+    }
+
+    function initNetworkMonitor() {
+      const bar = document.getElementById("connectionStatusBar");
+      function updateOnlineStatus() {
+        if (navigator.onLine) {
+          bar.classList.add("hidden");
+        } else {
+          bar.classList.remove("hidden");
+        }
+      }
+      window.addEventListener("online", updateOnlineStatus);
+      window.addEventListener("offline", updateOnlineStatus);
+      updateOnlineStatus();
+    }
+
+    // ==========================================
+    // HELPER API, KOMPRESI GAMBAR & UI
+    // ==========================================
+    async function postToGas(payload) {
+      if (!GAS_URL || GAS_URL === "URL_DEPLOY_GAS_ANDA") {
+        throw new Error("GAS_URL belum diisi pada index.html");
+      }
+      const response = await fetch(GAS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await response.json();
+    }
+
+    function compressImageToBase64(file, maxWidth, maxHeight) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = maxWidth;
+            canvas.height = maxHeight;
+            const ctx = canvas.getContext("2d");
+
+            // Center-crop persegi agar ikon proporsional
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+
+            ctx.clearRect(0, 0, maxWidth, maxHeight);
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, maxWidth, maxHeight);
+            resolve(canvas.toDataURL("image/png", 0.9));
+          };
+          img.onerror = () => reject(new Error("Gambar tidak dapat dibaca."));
+          img.src = event.target.result;
+        };
+        reader.onerror = () => reject(new Error("Gagal membaca file."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    }
+
+    function setButtonLoading(btn, isLoading, text) {
+      btn.disabled = isLoading;
+      btn.style.opacity = isLoading ? "0.7" : "1";
+      btn.textContent = text;
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+
+      const styles = {
+        success: "bg-emerald-600 text-white",
+        error: "bg-rose-600 text-white",
+        info: "bg-slate-900 dark:bg-slate-800 text-white border border-slate-700"
+      };
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function isValidHttpUrl(str) {
+      try {
+        const u = new URL(str);
+        return u.protocol === "http:" || u.protocol === "https:";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function sanitizeUrl(url) {
+      return isValidHttpUrl(url) ? url : "#";
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace("#", "");
+      if (clean.length !== 6) return `rgba(79, 70, 229, ${alpha})`;
+      const r = parseInt(clean.substring(0, 2), 16);
+      const g = parseInt(clean.substring(2, 4), 16);
+      const b = parseInt(clean.substring(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+  </script>
+</body>
+</html>
